@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Superação</title>
+<meta name="claude:search" content="Superação é um RPG de ação 3D em blocos, jogável no navegador. Um menino começa fraco na escola, treina em minijogos, luta artes marciais, faz parkour, coleta poderes temporários e abre novas regiões. Visual low-poly com música e efeitos sonoros próprios.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#141a33;color:#fff;font:14px/1.35 system-ui,sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;display:block}
+.hide{display:none!important}
+button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:24px 20px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,#141a33e8);text-align:center}
+#title h1{font-size:clamp(40px,13vw,86px);font-weight:900;font-style:italic;letter-spacing:-2px;color:#ffd23f;text-shadow:0 4px 0 #d9481c,0 8px 18px #000a}
+#title p{max-width:420px;color:#dfe4ff}
+.big{padding:13px 30px;border-radius:14px;background:#ef5b2b;font-weight:800;font-size:17px;box-shadow:0 4px 0 #9c2f10;min-width:230px}
+.alt{background:#3b4a8f;box-shadow:0 4px 0 #222c5c;font-size:14px}
+</style>
+<div id="title">
+  <h1>SUPERAÇÃO</h1>
+  <p>Na vila, todo mundo ri do Nino. Treine, levante e mostre quem ele pode ser.</p>
+  <button class="big" id="bStart">Começar a jornada</button>
+  <button class="big alt hide" id="bNew">Recomeçar do zero</button>
+  <button class="big alt" id="bLook2"></button>
+  <p style="font-size:11px;opacity:.6">Personagens e cenário KayKit: Kay Lousberg (CC0).</p>
+  <p style="font-size:12px;opacity:.7">Toque: joystick à esquerda, arraste à direita para girar a câmera.<br>Teclado: WASD, espaço, J soco, K chute, L esquiva, I poder, E ação, Q estilo.</p>
+</div>
+<style>
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.card{background:#141a33c4;border-radius:12px;padding:7px 10px}
+#stat{width:min(46vw,230px)}
+.bar{height:8px;border-radius:5px;background:#0008;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:100%}
+#quest{max-width:min(46vw,280px);font-size:12px}
+#quest b{color:#ffd23f;display:block}
+#tools{position:fixed;right:10px;top:calc(104px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;z-index:6}
+#tools button{background:#141a33c4;border-radius:10px;padding:7px 10px;font-size:12px}
+#buff{position:fixed;left:10px;top:calc(96px + env(safe-area-inset-top));z-index:5;font-weight:800;text-shadow:0 2px 4px #000;pointer-events:none}
+#toast{position:fixed;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-weight:900;font-size:20px;color:#ffd23f;text-shadow:0 3px 0 #7a1f00,0 0 12px #000;pointer-events:none;z-index:7;opacity:0;transition:opacity .25s}
+.tag{position:fixed;transform:translate(-50%,-100%);pointer-events:none;z-index:4;text-align:center;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap}
+.tag .bar{width:56px;margin:2px auto 0}
+.bubble{background:#fff;color:#1c2140;text-shadow:none;border-radius:12px;padding:6px 10px;font-size:12px;max-width:200px;white-space:normal;width:max-content;margin:0 auto 4px}
+</style>
+<div id="hud" class="hide">
+  <div class="card" id="stat">
+    <b id="sName">Nino · Nv 1</b>
+    <div class="bar"><i id="hp" style="background:#ff4f64"></i></div>
+    <div class="bar"><i id="en" style="background:#4fd1ff"></i></div>
+    <div class="bar" style="height:4px"><i id="xp" style="background:#ffd23f"></i></div>
+  </div>
+  <div class="card" id="quest"></div>
+</div>
+<div id="tools" class="hide"><button id="bSkill">Habilidades</button><button id="bSound">Som: ligado</button><button id="bLook"></button></div>
+<div id="buff"></div><div id="toast"></div><div id="tags"></div>
+<style>
+#touch{position:fixed;inset:0;z-index:3}
+#joy{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#fff2;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fffc}
+#pad{position:fixed;right:8px;bottom:calc(14px + env(safe-area-inset-bottom));width:196px;height:200px;z-index:6}
+#pad button{position:absolute;width:62px;height:62px;border-radius:50%;background:#141a33c4;border:2px solid #fff8;font-size:12px;font-weight:800}
+#pad button.on{background:#ef5b2b}
+</style>
+<div id="touch" class="hide"><div id="joy"><div id="knob"></div></div></div>
+<div id="pad" class="hide">
+  <button data-k="jump" style="right:0;bottom:0;width:78px;height:78px;background:#2e7d52dd">Pular</button>
+  <button data-k="punch" style="right:86px;bottom:2px;width:68px;height:68px;background:#b3401fdd">Soco</button>
+  <button data-k="kick" style="right:88px;bottom:76px;background:#8a3a9add">Chute</button>
+  <button data-k="trick" style="right:160px;bottom:74px;width:58px;height:58px;background:#1f7f8cdd">Manobra</button>
+  <button data-k="dodge" style="right:8px;bottom:86px">Esquiva</button>
+  <button data-k="power" style="right:2px;bottom:154px;width:52px;height:52px">Poder</button>
+  <button data-k="style" style="right:130px;bottom:146px;width:56px;height:56px">Estilo</button>
+  <button data-k="act" class="hide" style="right:64px;bottom:146px;width:58px;height:58px;background:#d9a400">Ação</button>
+</div>
+<style>
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:#0a0e2399}
+.panel{background:#1d2550;border:2px solid #4a5ab0;border-radius:18px;padding:16px;width:min(100%,390px);max-height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.phead{position:sticky;top:-16px;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#1d2550;margin:-16px -16px 0;padding:14px 16px 8px}
+.phead .x{width:40px;height:40px;flex:none;border-radius:50%;background:#ef5b2b;font-size:18px;font-weight:800}
+.pfoot{position:sticky;bottom:-16px;background:#1d2550;margin:0 -16px -16px;padding:0 16px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff1f}
+.row button{background:#ef5b2b;border-radius:9px;padding:7px 14px;font-weight:800}
+.row button:disabled{background:#444c78;opacity:.6}
+.full{width:100%;margin-top:12px;background:#3b4a8f;border-radius:10px;padding:11px;font-weight:800}
+#dlg{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));margin:auto;max-width:520px;z-index:22;background:#fffdf4;color:#1c2140;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #000a}
+#dlg b{color:#d9481c}#dlg small{display:block;text-align:right;opacity:.6}
+#train{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px}
+#tbox{background:#141a33e0;border-radius:16px;padding:12px;width:min(100%,400px);text-align:center}
+#meter{position:relative;height:26px;border-radius:13px;background:#0009;margin:9px 0;overflow:hidden}
+#zone,#mark,#fill{position:absolute;top:0;bottom:0}
+#zone{background:#35c46a}#mark{width:6px;background:#fff;border-radius:3px}#fill{background:#4fd1ff88;left:0}
+#tbtn{width:100%;height:70px;border-radius:16px;background:#ef5b2b;font-weight:900;font-size:19px}
+#tquit{background:none;text-decoration:underline;margin-top:8px;opacity:.8}
+</style>
+<div id="skills" class="modal hide"><div class="panel" id="skillBody"></div></div>
+<div id="dlg" class="hide"></div>
+<style>#card{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#141a33f2}#card small{color:#ffd23f;font-weight:800;letter-spacing:2px;text-transform:uppercase}#card h2{font-size:30px;font-style:italic}#card p{max-width:360px;color:#dfe4ff}</style>
+<div id="card" class="hide"></div>
+<div id="train" class="hide"><div id="tbox"><b id="tname"></b><div id="thint" style="font-size:12px;opacity:.85"></div><div id="meter"><div id="zone"></div><div id="fill"></div><div id="mark"></div></div><div id="tinfo"></div><button id="tbtn">AGORA!</button><button id="tquit">Parar treino</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
