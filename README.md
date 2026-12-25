@@ -27,3 +27,6 @@ cd src && python3 build.py
 ## Situação
 
 Protótipo para um jogador. Testado por simulação; os diálogos sobre assédio e violência ainda precisam de revisão de um educador ou psicólogo antes de serem apresentados a crianças.
+
+## Vozes
+Falas de adultos e da narradora são geradas com [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) e ficam embutidas no jogo (`src/voices.js`, gerado por `src/gerar.py`). Crianças e adolescentes usam a voz do aparelho.
