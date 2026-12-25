@@ -30,3 +30,7 @@ Protótipo para um jogador. Testado por simulação; os diálogos sobre assédio
 
 ## Vozes
 Falas de adultos e da narradora são geradas com [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) e ficam embutidas no jogo (`src/voices.js`, gerado por `src/gerar.py`). Crianças e adolescentes usam a voz do aparelho.
+
+## Controles no computador
+WASD/setas: andar · Espaço: pular · Shift: esquivar · clique ou J: golpe · clique direito ou K: chute · F: manobra · R: poder · Q: estilo · E: ação · H: habilidades · M: som · V: voz · 1–3: escolher opção · arrastar o mouse: câmera
+

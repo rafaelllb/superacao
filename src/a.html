@@ -102,5 +102,16 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:none}
 <style>#card{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#141a33f2}#card small{color:#ffd23f;font-weight:800;letter-spacing:2px;text-transform:uppercase}#card h2{font-size:30px;font-style:italic}#card p{max-width:360px;color:#dfe4ff}</style>
 <div id="card" class="hide"></div>
 <div id="train" class="hide"><div id="tbox"><b id="tname"></b><div id="thint" style="font-size:12px;opacity:.85"></div><div id="meter"><div id="zone"></div><div id="fill"></div><div id="mark"></div></div><div id="tinfo"></div><button id="tbtn">AGORA!</button><button id="tquit">Parar treino</button></div></div>
+<style>
+body.pc #joy{display:none}
+body.pc #pad{right:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;height:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;bottom:12px}
+body.pc #pad button{position:static;width:96px!important;height:62px!important;border-radius:14px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px}
+body.pc #pad button::after{content:attr(data-key);background:#fff;color:#141a33;border-radius:5px;padding:0 6px;font:800 11px/17px system-ui;white-space:nowrap;box-shadow:0 2px 0 #0006}
+body.pc #pad [data-k=jump]{order:1}body.pc #pad [data-k=dodge]{order:2}body.pc #pad [data-k=punch]{order:3}body.pc #pad [data-k=kick]{order:4}body.pc #pad [data-k=trick]{order:5}body.pc #pad [data-k=power]{order:6}body.pc #pad [data-k=style]{order:7}body.pc #pad [data-k=act]{order:8}
+body.pc #tools button::after,body.pc #card button.op::before{content:attr(data-key);display:inline-block;min-width:18px;margin-left:8px;background:#fff;color:#141a33;border-radius:5px;padding:0 5px;font:800 11px/17px system-ui}
+body.pc #card button.op::before{margin:0 8px 0 0}
+body.pc #tools button:not([data-key])::after{display:none}
+body.pc #stat{width:280px}body.pc #quest{max-width:360px;font-size:14px}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
